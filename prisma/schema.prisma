@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String?
+  site      String   // NEWTON | CAMBRIDGE | BROOKLINE | WOBURN | ALL
+  authLevel String   @default("SITE_ADMIN") // SUPER_ADMIN | SITE_ADMIN
+  createdAt DateTime @default(now())
+
+  coverageRequests CoverageRequest[]
+}
+
+model ScheduledShift {
+  id        String   @id @default(cuid())
+  staffName String
+  site      String   // NEWTON | CAMBRIDGE | BROOKLINE | WOBURN
+  date      String   // YYYY-MM-DD
+  startTime String   // HH:MM
+  endTime   String   // HH:MM
+  notes     String?
+  calledOut Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  coverageRequest CoverageRequest?
+}
+
+model CoverageRequest {
+  id               String    @id @default(cuid())
+  site             String
+  roleGroup        String    // MD | APP | NURSE | NON_NURSE
+  date             String    // YYYY-MM-DD
+  startTime        String
+  endTime          String
+  notes            String?
+  status           String    @default("OPEN") // OPEN | FILLED | CANCELLED
+  claimToken       String    @unique @default(cuid())
+  claimedByName    String?
+  claimedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  createdById      String
+  createdBy        User   @relation(fields: [createdById], references: [id])
+
+  scheduledShiftId String?   @unique
+  scheduledShift   ScheduledShift? @relation(fields: [scheduledShiftId], references: [id])
+}
